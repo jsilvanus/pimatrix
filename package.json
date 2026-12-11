@@ -1,35 +1,36 @@
 {
-  "name": "pimatrix",
-  "version": "0.1.3",
-  "private": true,
-  "description": "Raspberry Pi video routing and processing control plane",
-  "engines": {
-    "node": ">=20"
-  },
-  "packageManager": "pnpm@11.23.0",
-  "scripts": {
-    "generate:api": "pnpm --filter @pimatrix/api-client run generate",
-    "build": "pnpm run generate:api && pnpm --filter @pimatrix/api-client run build && pnpm --filter @pimatrix/api run build && pnpm --filter @pimatrix/cli run build",
-    "test": "pnpm --filter @pimatrix/api run test && pnpm --filter @pimatrix/cli run test",
-    "typecheck": "pnpm run build",
-    "lab:up": "docker compose -f dev/streaming-lab/compose.yaml up -d --build",
-    "lab:down": "docker compose -f dev/streaming-lab/compose.yaml down",
-    "lab:logs": "docker compose -f dev/streaming-lab/compose.yaml logs -f mediamtx test-patterns",
-    "setup": "node scripts/setup.mjs"
-  },
-  "devDependencies": {
-    "typescript": "^5.9.0"
-  },
-  "pi": {
-    "service": "pimatrix",
-    "displayName": "PiMatrix",
-    "layer": "Layer 1: Southbound hardware",
-    "port": 3101,
-    "ports": {
-      "amxTcp": 6601,
-      "tlsProxy": 8443
-    },
-    "healthEndpoint": "/health",
-    "envPortVar": "PIMATRIX_PORT"
-  }
+    "name":  "pimatrix",
+    "version":  "0.1.3",
+    "private":  true,
+    "description":  "Raspberry Pi video routing and processing control plane",
+    "engines":  {
+                    "node":  "\u003e=20"
+                },
+    "packageManager":  "pnpm@11.23.0",
+    "scripts":  {
+                    "generate:api":  "pnpm --filter @pimatrix/api-client run generate",
+                    "build":  "pnpm run generate:api \u0026\u0026 pnpm --filter @pimatrix/api-client run build \u0026\u0026 pnpm --filter @pimatrix/api run build \u0026\u0026 pnpm --filter @pimatrix/cli run build",
+                    "test":  "pnpm --filter @pimatrix/api run test \u0026\u0026 pnpm --filter @pimatrix/cli run test",
+                    "typecheck":  "pnpm run build",
+                    "lab:up":  "docker compose -f dev/streaming-lab/compose.yaml up -d --build",
+                    "lab:down":  "docker compose -f dev/streaming-lab/compose.yaml down",
+                    "lab:logs":  "docker compose -f dev/streaming-lab/compose.yaml logs -f mediamtx test-patterns",
+                    "setup":  "node scripts/setup.mjs"
+                },
+    "devDependencies":  {
+                            "typescript":  "^5.9.0"
+                        },
+    "pi":  {
+               "service":  "pimatrix",
+               "displayName":  "PiMatrix",
+               "layer":  "Layer 1: Southbound hardware",
+               "port":  3101,
+               "ports":  {
+                             "amxTcp":  6601,
+                             "tlsProxy":  8443
+                         },
+               "healthEndpoint":  "/health",
+               "envPortVar":  "PIMATRIX_PORT"
+           },
+    "files":  "openapi"
 }
