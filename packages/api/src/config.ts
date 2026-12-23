@@ -4,7 +4,11 @@ export type RuntimeMode = "simulation" | "production";
 export type HamaVideoCodec = "copy" | EncoderSetting;
 export type DisplayMode = "simulated" | "hardware" | "disabled";
 
+import { readAccessConfig, type AccessConfig } from "./access.js";
+
 export interface AppConfig {
+  /** Access levels (docs/access-levels). */
+  access?: AccessConfig | undefined;
   host: string;
   port: number;
   mode: RuntimeMode;
@@ -307,6 +311,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   }
 
   return {
+    access: readAccessConfig(env, "PIMATRIX"),
     host, port, mode, hamaEnabled, hamaDevice,
     streamRestartMinMs, streamRestartMaxMs,
     displayMode,

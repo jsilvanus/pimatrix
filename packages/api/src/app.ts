@@ -1,3 +1,4 @@
+import { decide, PUBLIC_ROUTES } from "./access.js";
 import fs from "node:fs";
 import path from "node:path";
 import { createFleet } from "fffleet";
@@ -455,6 +456,25 @@ export function buildApp(config: AppConfig, fetchImpl: typeof fetch = fetch): Fa
     return payload;
   });
 
+  // Access levels (docs/access-levels in piecosystem). `off` serves everything as before.
+  // In `on` mode, the LAN operator whitelist still bypasses the check until the rollout's step 7.
+  const access = config.access ?? { mode: "off" as const, keys: [] };
+  if (access.mode !== "off") {
+    app.addHook("onRequest", async (request, reply) => {
+      if (request.method === "OPTIONS") return;
+      const pattern = request.routeOptions?.url ?? (request.url.split("?")[0] ?? "");
+      if (PUBLIC_ROUTES.has(`${request.method} ${pattern}`)) return;
+      if (access.mode === "on" && isIpWhitelisted(request.ip, config.authAllowedHosts)) return;
+      const decision = decide(request.method, pattern, request.headers.authorization, access.keys);
+      if (decision.allowed) return;
+      if (access.mode === "log") {
+        request.log.warn({ event: "access_would_refuse", route: `${request.method} ${pattern}`, required: decision.required, presented: decision.presented ?? null });
+        return;
+      }
+      return reply.status(decision.status).send({ statusCode: decision.status, error: decision.status === 401 ? "Unauthorized" : "Forbidden" });
+    });
+  }
+
   // Authentication hook for control points
   app.addHook("onRequest", async (request, reply) => {
     const method = request.method;
@@ -479,8 +499,8 @@ export function buildApp(config: AppConfig, fetchImpl: typeof fetch = fetch): Fa
       return;
     }
 
-    // If no credentials configured, allow control in open development mode
-    if (!config.apiKey) {
+    // If no credentials configured, allow control in open development mode. In `on` mode the level keys decide.
+    if (!config.apiKey || access.mode === "on") {
       return;
     }
 
